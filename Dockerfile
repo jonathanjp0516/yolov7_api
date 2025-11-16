@@ -1,8 +1,10 @@
 FROM pytorch/pytorch:2.3.1-cuda12.1-cudnn8-runtime
 LABEL authors="JY"
+
+# 工作目錄
 WORKDIR /yolov7_api
 
-# If conda exits, skip install ,else install Conda
+# 有 conda ，跳過，沒有， Miniconda
 RUN if [ -x "$(command -v conda)" ]; then \
         echo "Conda already installed, skipping..."; \
     else \
@@ -18,16 +20,24 @@ RUN if [ -x "$(command -v conda)" ]; then \
 # Add conda to PATH
 ENV PATH=/opt/conda/bin:$PATH
 
-# create env
-RUN if conda info --envs | grep -q yolov7_api; then \
+# Build yolov7
+RUN if conda info --envs | grep -q yolov7; then \
         echo "Environment already exists"; \
     else \
-        echo "auto creating environment..."; \
-        conda create -n yolov7 python=3.9 -y; \
+        echo "Cloning base env to yolov7..."; \
+        conda create -n yolov7 --clone base -y; \
     fi
 
-# install packages
-RUN /bin/bash -c "source activate yolov7 && pip install fastapi uvicorn pandas && pip install git+https://github.com/WongKinYiu/yolov7.git"
+# 安裝套件
+COPY requirements.txt .
 
+RUN conda run -n yolov7 pip install --no-cache-dir -r requirements.txt
+
+# 把 yolo，丟到容器
+COPY . .
+
+# 開 8000 port
 EXPOSE 8000
-CMD ["bash", "-c", "source activate yolov7 && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+
+
+CMD ["bash", "-lc", "conda run -n yolov7 uvicorn app.main:app --host 0.0.0.0 --port 8000"]

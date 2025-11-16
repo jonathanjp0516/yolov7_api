@@ -4,9 +4,6 @@ numpy
 opencv-python-headless
 matplotlib
 pillow
-torch
-torchvision
-torchaudio
 pyyaml
 tqdm
 pandas
@@ -17,3 +14,4 @@ protobuf
 psutil
 thop
 python-multipart
+pydantic

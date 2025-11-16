@@ -272,7 +272,7 @@ def index():
 
         <!-- 版本號：點擊可查看更新日誌 -->
         <div id="version-chip" class="version-chip" title="點擊查看更新日誌">
-          V1.0.4
+          V2.0.4
         </div>
 
         <!-- 更新日誌 Modal -->
@@ -286,9 +286,22 @@ def index():
               <ul class="changelog-list">
               
                 <li class="changelog-item">
+                  <strong>V2.0.5</strong>
+                  <span class="changelog-date">（還沒更新但預計更新）</span><br>
+                  ‣ 圖片要存到本機資料夾裡...
+                  ‣ 天氣冷了，單身久了，想交女朋友了
+                </li> 
+              
+                <li class="changelog-item">
+                  <strong>V2.0.4</strong>
+                  <span class="changelog-date">（2025/11/16）</span><br>
+                  ‣ 可以成功地在區域網跑了，但圖片存錯地方...
+                </li>  
+              
+                <li class="changelog-item">
                   <strong>V1.0.4</strong>
                   <span class="changelog-date">（2025/11/16）</span><br>
-                  ‣ 新增了一鍵啟動入口.bat
+                  ‣ 新增了本機測試用一鍵啟動入口.bat
                 </li>  
               
                 <li class="changelog-item">
