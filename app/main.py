@@ -288,7 +288,7 @@ def index():
                 <li class="changelog-item">
                   <strong>V2.0.5</strong>
                   <span class="changelog-date">（還沒更新但預計更新）</span><br>
-                  ‣ 圖片要存到本機資料夾裡...
+                  ‣ 圖片要存到本機資料夾裡...<br>
                   ‣ 天氣冷了，單身久了，想交女朋友了
                 </li> 
               
