@@ -1,0 +1,10 @@
+train: ./data/train
+val: ./data/valid
+test: ./data/test
+
+
+# number of classes
+nc: 4
+
+# class names
+names: [ 'Cap_Big', 'Cap_Empty', 'Cap_Medium', 'Cap_Small' ]
