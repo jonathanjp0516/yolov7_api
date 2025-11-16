@@ -272,7 +272,7 @@ def index():
 
         <!-- 版本號：點擊可查看更新日誌 -->
         <div id="version-chip" class="version-chip" title="點擊查看更新日誌">
-          V1.0.3
+          V1.0.4
         </div>
 
         <!-- 更新日誌 Modal -->
@@ -284,6 +284,12 @@ def index():
             </div>
             <div class="modal-body">
               <ul class="changelog-list">
+              
+                <li class="changelog-item">
+                  <strong>V1.0.4</strong>
+                  <span class="changelog-date">（2025/11/16）</span><br>
+                  ‣ 新增了一鍵啟動入口.bat
+                </li>  
               
                 <li class="changelog-item">
                   <strong>V1.0.3</strong>
