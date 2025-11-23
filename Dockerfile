@@ -4,6 +4,9 @@ LABEL authors="JY"
 # 工作目錄
 WORKDIR /yolov7_api
 
+# 建立 runs 資料夾（用 volume 掛載到主機）
+RUN mkdir -p /yolov7_api/runs
+
 # 有 conda ，跳過，沒有， Miniconda
 RUN if [ -x "$(command -v conda)" ]; then \
         echo "Conda already installed, skipping..."; \

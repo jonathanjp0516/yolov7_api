@@ -54,7 +54,8 @@ fileInput.onchange = async (event) => {
     const formData = new FormData();
     formData.append("file", file);
 
-    statusEl.textContent = "偵測 (" + (i + 1) + "/" + files.length + ")：" + file.name;
+    statusEl.textContent =
+      "偵測 (" + (i + 1) + "/" + files.length + ")：" + file.name;
 
     const resp = await fetch("/predict", {
       method: "POST",
@@ -112,7 +113,28 @@ function renderGallery(selectIndex) {
   });
 }
 
-// 讀取模型可偵測類別資訊（取代原本 Python f-string 那一段）
+/* 🔥 新功能：鍵盤 ← → 切換上一張 / 下一張 */
+document.addEventListener("keydown", (e) => {
+  if (!images.length) return;
+
+  if (e.key === "ArrowUp") {
+    // 上一張
+    e.preventDefault();
+    if (currentIndex > 0) {
+      currentIndex -= 1;
+      renderGallery();
+    }
+  } else if (e.key === "ArrowDown") {
+    // 下一張
+    e.preventDefault();
+    if (currentIndex < images.length - 1) {
+      currentIndex += 1;
+      renderGallery();
+    }
+  }
+});
+
+// 讀取模型可偵測類別資訊
 (async function loadClassesInfo() {
   try {
     const resp = await fetch("/classes");
@@ -122,7 +144,7 @@ function renderGallery(selectIndex) {
     const numClasses = data.num_classes;
     let names = data.classes;
 
-    // YOLOv7 有時候 names 會是 dict，有時是 list
+    // names 有時候是 dict，有時是 list
     if (!Array.isArray(names)) {
       names = Object.values(names);
     }
