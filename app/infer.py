@@ -117,16 +117,11 @@ def run_inference_on_bytes(image_bytes: bytes):
     return results
 
 
-def run_inference_draw_and_save(image_bytes: bytes, save_path: Path) -> bytes:
-    """
-    偵測 + 在圖片上畫框 + 存到 save_path
-    最後回傳畫好框的圖片 (JPEG bytes)，給 FastAPI 回傳。
-    """
+def run_inference_draw_and_save(image_bytes: bytes, save_path: Path):
     img_bgr = _decode_image_bytes(image_bytes)
     model = get_detector()
     results = model.detect(img_bgr)
 
-    # 在圖片上畫框與標籤
     for det in results:
         x1, y1, x2, y2 = det["x1"], det["y1"], det["x2"], det["y2"]
         cls_name = det["class_name"]
@@ -145,13 +140,12 @@ def run_inference_draw_and_save(image_bytes: bytes, save_path: Path) -> bytes:
             cv2.LINE_AA,
         )
 
-    # 建立資料夾並存檔到 runs/detect/xxx.jpg
     os.makedirs(save_path.parent, exist_ok=True)
     cv2.imwrite(str(save_path), img_bgr)
 
-    # 編碼成 JPEG bytes，給 API 回傳
     ok, buffer = cv2.imencode(".jpg", img_bgr)
     if not ok:
         raise RuntimeError("Failed to encode image to JPEG")
 
-    return buffer.tobytes()
+    #回傳 (圖片 bytes, 偵測結果)
+    return buffer.tobytes(), results

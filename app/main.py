@@ -9,6 +9,16 @@ from pydantic import BaseModel
 
 from .infer import run_inference_on_bytes, get_detector, run_inference_draw_and_save
 
+# --------- 全域狀態 ----------
+
+ROOT = Path(__file__).resolve().parents[1]      # /yolov7_api
+RUNS_DIR = ROOT / "runs" / "detect"
+STATIC_DIR = ROOT / "static"
+CURRENT_DETECT_DIR = None
+
+
+
+
 # --------- Pydantic 資料模型（目前只用在文件說明，可保留） ----------
 
 class Detection(BaseModel):
@@ -24,6 +34,7 @@ class Detection(BaseModel):
 class PredictResponse(BaseModel):
     success: bool
     detections: List[Detection]
+    detected_lesions: List[str]
 
 
 # --------- Swagger 分類標籤 ----------
@@ -38,11 +49,6 @@ tags_metadata = [
         "description": "上傳圖片給 YOLOv7，取得偵測結果。",
     },
 ]
-
-ROOT = Path(__file__).resolve().parents[1]      # /yolov7_api
-RUNS_DIR = ROOT / "runs" / "detect"
-STATIC_DIR = ROOT / "static"
-CURRENT_DETECT_DIR = None
 
 
 # --------- 建立 FastAPI App ----------
@@ -65,13 +71,10 @@ app = FastAPI(
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
-# --------- 首頁：改成回傳 static/index.html ----------
+# --------- 首頁：回傳 index.html ----------
 
 @app.get("/", include_in_schema=False)
 def index():
-    """
-    首頁：回傳拆出來的 index.html（UI 內容在 static/index.html 裡）
-    """
     index_file = STATIC_DIR / "index.html"
     return FileResponse(index_file)
 
@@ -93,52 +96,53 @@ def index():
         }
     },
 )
-async def predict(file: UploadFile = File(..., description="請選擇一張 JPG / PNG 圖片（建議小於 5MB）")):
-    try:
-        image_bytes = await file.read()
+async def predict(
+    file: UploadFile = File(..., description="請選擇一張 JPG / PNG 圖片（建議小於 5MB）")
+):
+    # 讀取檔案
+    image_bytes = await file.read()
 
-        # 取得原始檔名（轉小寫）
-        orig_name = file.filename.lower().replace(" ", "_")
+    # 準備資料夾
+    global CURRENT_DETECT_DIR
+    orig_name = file.filename.lower().replace(" ", "_")
 
-        # 自動建立 detectN 資料夾
-        global CURRENT_DETECT_DIR
+    if CURRENT_DETECT_DIR is None:
+        base_dir = ROOT / "runs"
+        i = 1
+        while True:
+            candidate = base_dir / f"detect{i}"
+            if not candidate.exists():
+                candidate.mkdir(parents=True)
+                CURRENT_DETECT_DIR = candidate
+                break
+            i += 1
 
-        # 如果這是本次上傳的第一張圖 → 建立 detectX
-        if CURRENT_DETECT_DIR is None:
-            base_dir = ROOT / "runs"
-            i = 1
-            while True:
-                candidate = base_dir / f"detect{i}"
-                if not candidate.exists():
-                    candidate.mkdir(parents=True)
-                    CURRENT_DETECT_DIR = candidate
-                    break
-                i += 1
+    detect_dir = CURRENT_DETECT_DIR
+    save_path = detect_dir / f"detect_{orig_name}"
 
-        # 使用本次偵測共用的資料夾
-        detect_dir = CURRENT_DETECT_DIR
+    # 執行 YOLO 偵測
+    img_bytes, detections = run_inference_draw_and_save(image_bytes, save_path)
 
-        # 設定新的檔名格式： detect_原檔名
-        save_path = detect_dir / f"detect_{orig_name}"
+    # 整理病灶（類別名）
+    lesion_names = sorted({d["class_name"] for d in detections})
 
-        img_bytes = run_inference_draw_and_save(image_bytes, save_path)
+    # 後端 log
+    if lesion_names:
+        print("偵測到的病灶：", "、".join(lesion_names))
+    else:
+        print("偵測到的病灶：無")
 
-        # 只回傳圖片，不要 JSON
-        return Response(content=img_bytes, media_type="image/jpeg")
+    # 回傳 JPEG + 自訂 Header
+    resp = Response(content=img_bytes, media_type="image/jpeg")
+    resp.headers["X-Detected-Lesions"] = ",".join(lesion_names)
+    return resp
 
-    except Exception as e:
-        # 真的出錯時還是回傳 JSON 方便除錯
-        return JSONResponse(
-            status_code=500,
-            content={"success": False, "error": str(e)},
-        )
 
 
 # --------- 健康檢查 & 模型資訊 ----------
 
 @app.get("/health", tags=["快速上手"], summary="檢查服務是否正常")
 def health():
-    """給監控或簡單測試用，回傳服務目前狀態。"""
     return {"status": "ok"}
 
 
@@ -158,3 +162,8 @@ def reset_detect_session():
     global CURRENT_DETECT_DIR
     CURRENT_DETECT_DIR = None
     return {"status": "reset"}
+
+
+# --------- 前端查詢「最近一次偵測到的病灶」 ----------
+
+

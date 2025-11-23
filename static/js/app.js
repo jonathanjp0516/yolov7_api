@@ -13,6 +13,9 @@ const changelogClose = document.getElementById("changelog-close");
 const classCountEl = document.getElementById("class-count");
 const classExamplesEl = document.getElementById("class-examples");
 
+// 病灶顯示區
+const detectedLesionsEl = document.getElementById("detected-lesions");
+
 let images = [];
 let currentIndex = -1;
 
@@ -29,7 +32,7 @@ changelogOverlay.onclick = (e) => {
   }
 };
 
-// 選擇檔案按鈕
+// 「選擇圖片進行偵測」按鈕
 selectBtn.onclick = () => {
   fileInput.value = "";
   fileInput.click();
@@ -62,23 +65,40 @@ fileInput.onchange = async (event) => {
       body: formData,
     });
 
+    if (!resp.ok) {
+      console.error("predict error", resp.status);
+      continue;
+    }
+
+    // ⭐ 先從 header 拿到這張圖的病灶
+    const lesionsHeader = resp.headers.get("X-Detected-Lesions") || "";
+    const lesions =
+      lesionsHeader
+        .split(",")
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0) || [];
+
+    // 再讀圖片本身
     const blob = await resp.blob();
     const url = URL.createObjectURL(blob);
 
-    images.push({ name: file.name, url });
+    images.push({ name: file.name, url, lesions });
     renderGallery(images.length - 1);
   }
 
-  // 通知後端：本次多張圖片都偵測完成，重置 detect 資料夾狀態
+  // 通知後端這一輪結束，可以重置 detectX
   fetch("/reset_detect_session");
+  statusEl.textContent = "偵測完成，共 " + images.length + " 張圖片";
 };
 
+// 依照目前 index 更新主圖 + 縮圖 + 病灶
 function renderGallery(selectIndex) {
   if (images.length === 0) {
     mainImage.src = "";
     thumbList.innerHTML =
       '<div class="thumb-empty">尚未有任何偵測結果</div>';
     currentIndex = -1;
+    detectedLesionsEl.textContent = "尚未偵測";
     return;
   }
 
@@ -91,6 +111,15 @@ function renderGallery(selectIndex) {
   mainImage.src = images[currentIndex].url;
   statusEl.textContent = currentIndex + 1 + " / " + images.length;
 
+  // 根據「目前那張」顯示病灶
+  const lesions = images[currentIndex].lesions || [];
+  if (!lesions.length) {
+    detectedLesionsEl.textContent = "無";
+  } else {
+    detectedLesionsEl.textContent = lesions.join("、");
+  }
+
+  // 重建縮圖列表
   thumbList.innerHTML = "";
   images.forEach((img, idx) => {
     const item = document.createElement("div");
@@ -113,19 +142,17 @@ function renderGallery(selectIndex) {
   });
 }
 
-/* 🔥 新功能：鍵盤 ← → 切換上一張 / 下一張 */
+/* 鍵盤 ↑ / ↓ 切換上一張 / 下一張 */
 document.addEventListener("keydown", (e) => {
   if (!images.length) return;
 
   if (e.key === "ArrowUp") {
-    // 上一張
     e.preventDefault();
     if (currentIndex > 0) {
       currentIndex -= 1;
       renderGallery();
     }
   } else if (e.key === "ArrowDown") {
-    // 下一張
     e.preventDefault();
     if (currentIndex < images.length - 1) {
       currentIndex += 1;
@@ -134,7 +161,7 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// 讀取模型可偵測類別資訊
+// 讀取模型可偵測類別資訊（原本就有的功能）
 (async function loadClassesInfo() {
   try {
     const resp = await fetch("/classes");
@@ -144,7 +171,6 @@ document.addEventListener("keydown", (e) => {
     const numClasses = data.num_classes;
     let names = data.classes;
 
-    // names 有時候是 dict，有時是 list
     if (!Array.isArray(names)) {
       names = Object.values(names);
     }
