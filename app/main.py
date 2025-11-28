@@ -130,7 +130,7 @@ async def predict(
     if lesion_names:
         print("偵測到的病灶：", "、".join(lesion_names))
     else:
-        print("偵測到的病灶：無")
+        print("偵測到的病灶：None")
 
     # 回傳 JPEG + 自訂 Header
     resp = Response(content=img_bytes, media_type="image/jpeg")
