@@ -164,6 +164,4 @@ def reset_detect_session():
     return {"status": "reset"}
 
 
-# --------- 前端查詢「最近一次偵測到的病灶」 ----------
-
 
