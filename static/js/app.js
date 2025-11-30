@@ -114,7 +114,7 @@ function renderGallery(selectIndex) {
   // 根據「目前那張」顯示病灶
   const lesions = images[currentIndex].lesions || [];
   if (!lesions.length) {
-    detectedLesionsEl.textContent = "無";
+    detectedLesionsEl.textContent = "None";
   } else {
     detectedLesionsEl.textContent = lesions.join("、");
   }
