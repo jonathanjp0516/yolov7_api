@@ -26,9 +26,9 @@ class Detection(BaseModel):
     y1: int  # 左上角 y 座標
     x2: int  # 右下角 x 座標
     y2: int  # 右下角 y 座標
-    confidence: float  # 置信度 (0~1)
+    confidence: float  # 信心度 (0~1)
     class_id: int  # 類別編號
-    class_name: str  # 類別名稱（例如 person, car）
+    class_name: str  # 類別名稱
 
 
 class PredictResponse(BaseModel):

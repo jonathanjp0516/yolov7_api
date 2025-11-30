@@ -70,7 +70,7 @@ fileInput.onchange = async (event) => {
       continue;
     }
 
-    // ⭐ 先從 header 拿到這張圖的病灶
+    // 先從 header 拿到這張圖的病灶
     const lesionsHeader = resp.headers.get("X-Detected-Lesions") || "";
     const lesions =
       lesionsHeader
