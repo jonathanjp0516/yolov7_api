@@ -1,0 +1,138 @@
+<!-- static/index.html -->
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <title>YOLOv7 物件偵測介面</title>
+    <link rel="stylesheet" href="/static/css/style.css" />
+  </head>
+  <body>
+    <!-- 版本號：點擊可查看更新日誌 -->
+    <div id="version-chip" class="version-chip" title="點擊查看更新日誌">
+      V2.0.8
+    </div>
+
+    <!-- 更新日誌 Modal -->
+    <div id="changelog-overlay" class="modal-backdrop">
+      <div class="modal">
+        <div class="modal-header">
+          <div class="modal-title">更新日誌</div>
+          <button id="changelog-close" class="modal-close" aria-label="關閉">×</button>
+        </div>
+        <div class="modal-body">
+          <ul class="changelog-list">
+
+            <li class="changelog-item">
+              <strong>V2.0.8</strong>
+              <span class="changelog-date">（2025/11/23）</span><br />
+              ‣ 為了之後整合LLM，把偵測到的病灶給顯示出來，並且後端也有響應
+            </li>
+
+            <li class="changelog-item">
+              <strong>V2.0.7</strong>
+              <span class="changelog-date">（2025/11/23）</span><br />
+              ‣ 啟動docker API後的圖片會存到runs中了<br />
+              ‣ compose就等之後有LLM+rag的API在弄
+            </li>
+
+            <li class="changelog-item">
+              <strong>V2.0.6</strong>
+              <span class="changelog-date">（2025/11/23）</span><br />
+              ‣ 方向鍵可以選要上一張還是下一張圖了(上下鍵)
+            </li>
+
+            <li class="changelog-item">
+              <strong>V2.0.5</strong>
+              <span class="changelog-date">（2025/11/23）</span><br />
+              ‣ 把資料夾整理好了，順便做了VR控制器的技術報告
+            </li>
+
+            <li class="changelog-item">
+              <strong>V2.0.4</strong>
+              <span class="changelog-date">（2025/11/16）</span><br />
+              ‣ 可以成功地在區域網跑了，但圖片存錯地方...
+            </li>
+
+            <li class="changelog-item">
+              <strong>V1.0.4</strong>
+              <span class="changelog-date">（2025/11/16）</span><br />
+              ‣ 新增了本機測試用一鍵啟動入口.bat
+            </li>
+
+            <li class="changelog-item">
+              <strong>V1.0.3</strong>
+              <span class="changelog-date">（2025/11/16）</span><br />
+              ‣ 更新結果儲存方式<br />
+              ‣ 順便問了晚餐吃甚麼
+            </li>
+
+            <li class="changelog-item">
+              <strong>V1.0.2</strong>
+              <span class="changelog-date">（2025/11/16）</span><br />
+              ‣ 顯示目前圖片第幾張
+            </li>
+
+            <li class="changelog-item">
+              <strong>V1.0.1</strong>
+              <span class="changelog-date">（2025/11/16）</span><br />
+              ‣ 新增首頁多張圖片上傳與縮圖瀏覽介面。<br />
+              ‣ 支援一次選擇多張圖片。
+            </li>
+
+            <li class="changelog-item">
+              <strong>V1.0.0</strong>
+              <span class="changelog-date">（2025/11/16）</span><br />
+              ‣ 完成頁面
+            </li>
+
+            <li class="changelog-item">
+              <strong>V0.9.9</strong>
+              <span class="changelog-date">（小括號）</span><br />
+              ‣ 更新日誌格式樣板
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <h1>YOLOv7 物件偵測介面</h1>
+
+    <div class="top-bar">
+      <button id="select-btn">選擇圖片進行偵測（可多張）</button>
+      <span id="status">尚未選擇圖片</span>
+    </div>
+
+    <div class="layout">
+      <div class="main-view">
+        <img id="main-image" src="" alt="偵測結果會顯示在這裡" />
+      </div>
+      <div class="thumb-strip">
+        <div class="thumb-title">偵測結果列表</div>
+        <div id="thumb-list" class="thumb-list">
+          <div class="thumb-empty">尚未有任何偵測結果</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="model-info">
+      目前模型可偵測類別數量：
+      <strong id="class-count">-</strong>，
+      範例：<code id="class-examples">載入中...</code>
+    </div>
+
+    <div class="model-info">
+      本次偵測到的病灶：
+      <strong id="detected-lesions">尚未偵測</strong>
+    </div>
+
+    <input
+      id="file-input"
+      type="file"
+      accept="image/*"
+      multiple
+      style="display: none"
+    />
+
+    <script src="/static/js/app.js"></script>
+  </body>
+</html>
